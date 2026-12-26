@@ -8,8 +8,8 @@
 
 <p align="center">
   <a href="README.md"><strong>English</strong></a> &nbsp;·&nbsp;
-  <a href="https://github.com/Mil1n/Steam-Achievement-Manager/releases/download/7.2.0/SteamAchievementManager-7.2.0.zip"><strong>↓ Скачать 7.2.0 · ZIP</strong></a> &nbsp;·&nbsp;
-  <a href="https://github.com/Mil1n/Steam-Achievement-Manager/releases/tag/7.2.0">Релиз и SHA-256</a> &nbsp;·&nbsp;
+  <a href="https://github.com/Mil1n/Steam-Achievement-Manager/releases/download/7.3.0/SteamAchievementManager-7.3.0.zip"><strong>↓ Скачать 7.3.0 · ZIP</strong></a> &nbsp;·&nbsp;
+  <a href="https://github.com/Mil1n/Steam-Achievement-Manager/releases/tag/7.3.0">Релиз и SHA-256</a> &nbsp;·&nbsp;
   <a href="#первый-запуск">Первый запуск</a> &nbsp;·&nbsp;
   <a href="#карточки-steam">Карточки</a> &nbsp;·&nbsp;
   <a href="#бесплатные-игры-и-раздачи">Раздачи</a> &nbsp;·&nbsp;
@@ -29,7 +29,7 @@
 <p align="center"><em>SAM 7.3 · Все снимки сделаны на вымышленных данных. Нажмите на снимок для увеличения.</em></p>
 
 > [!NOTE]
-> **Карточки доступны в ветке `master` с версии 7.3.** Для проверки [соберите текущую версию](#сборка). Архив 7.2.0 по ссылке выше выпущен до добавления карточек.
+> **Новое в 7.3.0** · На вкладке [Карточки Steam](#карточки-steam) можно открыть значок игры, выбрать режим запуска и следить за изменениями в инвентаре.
 
 ### Возможности
 
@@ -42,7 +42,7 @@
 
 ## Первый запуск
 
-1. **Распакуйте SAM.** Скачайте [архив для Windows](https://github.com/Mil1n/Steam-Achievement-Manager/releases/download/7.2.0/SteamAchievementManager-7.2.0.zip) или [соберите проект](#сборка). Распакуйте весь архив в отдельную папку вне каталога Steam. Оставьте оба EXE, файлы конфигурации и `SAM.API.dll` вместе.
+1. **Распакуйте SAM.** Скачайте [архив для Windows](https://github.com/Mil1n/Steam-Achievement-Manager/releases/download/7.3.0/SteamAchievementManager-7.3.0.zip) или [соберите проект](#сборка). Распакуйте весь архив в отдельную папку вне каталога Steam. Оставьте оба EXE, файлы конфигурации и `SAM.API.dll` вместе.
 2. **Проверьте аккаунт.** Войдите в настольный клиент Steam и запустите **`SAM.Picker.exe`**. SAM использует открытую сессию Steam. Вводить пароль в SAM не нужно.
 3. **Выберите игру.** Найдите её по названию и нажмите на карточку. Если знаете AppID, введите его и нажмите **Enter**. Например, в адресе магазина `/app/440/` номер игры — `440`.
 4. **Настройте библиотеку.** Звезда на карточке добавляет игру в избранное. Кнопки языка и темы вверху меняют оформление библиотеки и новых окон игр. Язык описаний достижений зависит от данных Steam.
@@ -150,7 +150,7 @@ SAM обрабатывает игры по одной, проверяет акк
 Файлы SAM не имеют цифровой подписи. Если в описании релиза указан SHA-256, сравните его с хешем скачанного ZIP перед запуском. В PowerShell укажите имя своего архива.
 
 ```powershell
-Get-FileHash .\SteamAchievementManager-7.2.0.zip -Algorithm SHA256
+Get-FileHash .\SteamAchievementManager-7.3.0.zip -Algorithm SHA256
 ```
 
 </details>

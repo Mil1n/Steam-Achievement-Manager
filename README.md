@@ -8,8 +8,8 @@
 
 <p align="center">
   <a href="README.ru.md"><strong>По-русски</strong></a> &nbsp;·&nbsp;
-  <a href="https://github.com/Mil1n/Steam-Achievement-Manager/releases/download/7.2.0/SteamAchievementManager-7.2.0.zip"><strong>↓ Download 7.2.0 · ZIP</strong></a> &nbsp;·&nbsp;
-  <a href="https://github.com/Mil1n/Steam-Achievement-Manager/releases/tag/7.2.0">Release and SHA-256</a> &nbsp;·&nbsp;
+  <a href="https://github.com/Mil1n/Steam-Achievement-Manager/releases/download/7.3.0/SteamAchievementManager-7.3.0.zip"><strong>↓ Download 7.3.0 · ZIP</strong></a> &nbsp;·&nbsp;
+  <a href="https://github.com/Mil1n/Steam-Achievement-Manager/releases/tag/7.3.0">Release and SHA-256</a> &nbsp;·&nbsp;
   <a href="#quick-start">Quick start</a> &nbsp;·&nbsp;
   <a href="#steam-trading-cards">Cards</a> &nbsp;·&nbsp;
   <a href="#free-games-and-giveaways">Giveaways</a> &nbsp;·&nbsp;
@@ -29,7 +29,7 @@
 <p align="center"><em>SAM 7.3 · All screenshots use fictional games and sample data. Select an image to enlarge it.</em></p>
 
 > [!NOTE]
-> **The Cards tab is available in 7.3 on `master`.** [Build this revision](#build) to try it. The 7.2.0 download above predates trading card support.
+> **New in 7.3.0** · Open [Steam Trading Cards](#steam-trading-cards) to check a game badge, choose a session and track inventory changes.
 
 ### Features
 
@@ -42,7 +42,7 @@
 
 ## Quick start
 
-1. **Get the app.** Download the [Windows ZIP](https://github.com/Mil1n/Steam-Achievement-Manager/releases/download/7.2.0/SteamAchievementManager-7.2.0.zip) or [build the solution](#build). Extract the entire package into its own folder outside the Steam installation. Keep the two executables, both configuration files and `SAM.API.dll` together.
+1. **Get the app.** Download the [Windows ZIP](https://github.com/Mil1n/Steam-Achievement-Manager/releases/download/7.3.0/SteamAchievementManager-7.3.0.zip) or [build the solution](#build). Extract the entire package into its own folder outside the Steam installation. Keep the two executables, both configuration files and `SAM.API.dll` together.
 2. **Check the account.** Start the Steam desktop client and sign in. Launch **`SAM.Picker.exe`**. SAM uses the current Steam session without asking for your password.
 3. **Choose a game.** Search by title, click a card, or type the numeric AppID and press **Enter**. In a Steam store URL such as `/app/440/`, the AppID is `440`.
 4. **Explore.** Star a game to keep it in Favorites. Use the theme and language buttons in the library before opening a game. Steam supplies the language of achievement descriptions.
@@ -150,7 +150,7 @@ SAM processes games one at a time and checks the account and game access. The qu
 The executables are unsigned. If the release notes include a SHA-256 checksum, compare it with the ZIP before running SAM. In PowerShell, substitute the name of the archive you downloaded.
 
 ```powershell
-Get-FileHash .\SteamAchievementManager-7.2.0.zip -Algorithm SHA256
+Get-FileHash .\SteamAchievementManager-7.3.0.zip -Algorithm SHA256
 ```
 
 </details>
