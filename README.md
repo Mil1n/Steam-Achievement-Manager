@@ -244,3 +244,7 @@ This fork modifies [Steam Achievement Manager 7.0.41](https://github.com/gibbed/
 Free license requests use [SteamKit2](https://github.com/SteamRE/SteamKit) and [QRCoder](https://github.com/Shane32/QRCoder).
 
 Distributed under the [zlib license](LICENSE.txt). Preserve the original notices and identify modified versions. This project is independent of Valve Corporation.
+
+## Mil1n contribution attribution
+
+Modified version maintained by **Mil1n**. Copyright for Mil1n's original contributions: © 2026 Mil1n. The [original license](LICENSE.txt) remains in force. [Contribution attribution and license scope](LICENSE-MIL1N.md).
