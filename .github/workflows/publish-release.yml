@@ -108,43 +108,23 @@ jobs:
 
           $hash = (Get-FileHash -LiteralPath $archivePath -Algorithm SHA256).Hash.ToLowerInvariant()
           $releaseNotesPath = Join-Path $env:RUNNER_TEMP 'release-notes.md'
-          $releaseNotes = @'
-          **[↓ Скачать для Windows · Download for Windows](https://github.com/Mil1n/Steam-Achievement-Manager/releases/download/10.0.0/SteamAchievementManager-10.0.0.zip)**  ·  [Русская инструкция](https://github.com/Mil1n/Steam-Achievement-Manager/blob/10.0.0/README.ru.md)  ·  [English guide](https://github.com/Mil1n/Steam-Achievement-Manager/blob/10.0.0/README.md)
-
-          ## Что нового в 10.0.0
-
-          - Во вкладке **Бесплатно** нажмите на игру или введите ссылку Steam либо AppID и выберите **+ В библиотеку**. SAM запросит бесплатную лицензию без перехода в браузер.
-          - Карточки показывают, какие игры уже есть в библиотеке. Фильтр **Скрыть свои** оставит только остальные.
-          - При первом запросе подтвердите вход через QR-код в мобильном Steam Guard. Выберите тот же аккаунт, что и на ПК. Завершить сеанс можно кнопкой **Отключить сеанс** или при закрытии SAM.
-
-          **Первый запуск** · Распакуйте весь ZIP в отдельную папку вне папки Steam, войдите в настольный клиент Steam и запустите `SAM.Picker.exe`. Нужны Windows с поддержкой x86 и .NET Framework 4.8.
-
-          > [!NOTE]
-          > Не передавайте QR-код другим. Steam решает, выдать ли лицензию. Некоторые раздачи со скидкой 100% требуют оформления в магазине. SAM не оформляет покупки и не устанавливает игры.
-
-          ## What's new in 10.0.0
-
-          - Under **Free games**, click a game or enter a Steam link or AppID and choose **+ Add to library**. SAM requests a free license without opening a browser.
-          - Check the library status on each game or choose **Hide owned** to filter your collection out of the results.
-          - On the first request, scan the QR code in Steam Guard on your phone using your desktop Steam account. Choose **End QR session** or close SAM to disconnect.
-
-          **Quick start** · Extract the entire ZIP outside Steam, sign in to the desktop client and run `SAM.Picker.exe`. Requires Windows with x86 support and .NET Framework 4.8.
-
-          > [!NOTE]
-          > Never share the QR code. Steam decides which licenses it issues. Some 100% discounts require store checkout. SAM cannot make purchases or install games from this tab.
+          $notesFile = Join-Path $env:GITHUB_WORKSPACE "docs/changes/$version.md"
+          $releaseNotes = (Get-Content -LiteralPath $notesFile -Raw -Encoding utf8).Trim()
+          $verification = @'
 
           ## Проверка сборки · Build verification
 
-          GitHub Actions built this unsigned Windows package from [`{COMMIT_SHORT}`](https://github.com/Mil1n/Steam-Achievement-Manager/commit/{COMMIT}). Tests use simulated Steam responses. Live Steam Guard sign-in and license grants still need verification.
+          Сборка без цифровой подписи. Тесты имитируют ответы Steam. Вход через Steam Guard и получение игр на реальном аккаунте пока не проверены.
+
+          This unsigned Windows build passed tests with simulated Steam responses. Live Steam Guard sign-in and license grants are unverified.
+
+          [GitHub Actions](https://github.com/Mil1n/Steam-Achievement-Manager/actions/runs/{RUN}) · [Commit `{COMMIT_SHORT}`](https://github.com/Mil1n/Steam-Achievement-Manager/commit/{COMMIT})
 
           **SHA-256** · `{SHA256}`
-
-          [Changes since 7.3.0](https://github.com/Mil1n/Steam-Achievement-Manager/compare/7.3.0...10.0.0) · Modified from [gibbed/SteamAchievementManager 7.0.41](https://github.com/gibbed/SteamAchievementManager/tree/de8b71048a0cee3c3e97cd8535e0f55ca86513e4) · [zlib license](https://github.com/Mil1n/Steam-Achievement-Manager/blob/10.0.0/LICENSE.txt) · Independent of Valve Corporation.
           '@
-
-          $releaseNotes = $releaseNotes.Trim().Replace('{COMMIT}', $env:GITHUB_SHA)
-          $releaseNotes = $releaseNotes.Replace('{COMMIT_SHORT}', $env:GITHUB_SHA.Substring(0, 7))
-          $releaseNotes = $releaseNotes.Replace('{SHA256}', $hash)
+          $verification = $verification.Replace('{RUN}', $env:GITHUB_RUN_ID)
+          $verification = $verification.Replace('{COMMIT}', $env:GITHUB_SHA).Replace('{COMMIT_SHORT}', $env:GITHUB_SHA.Substring(0, 7))
+          $releaseNotes += "`n" + $verification.Replace('{SHA256}', $hash)
           Set-Content -LiteralPath $releaseNotesPath -Value $releaseNotes -Encoding utf8
 
           Add-Content -LiteralPath $env:GITHUB_ENV -Value "ARCHIVE_PATH=$archivePath"

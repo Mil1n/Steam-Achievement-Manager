@@ -8,8 +8,11 @@
 
 <p align="center">
   <a href="README.md"><strong>English</strong></a> &nbsp;·&nbsp;
-  <a href="https://github.com/Mil1n/Steam-Achievement-Manager/releases/download/7.3.0/SteamAchievementManager-7.3.0.zip"><strong>↓ Стабильная 7.3.0 · ZIP</strong></a> &nbsp;·&nbsp;
-  <a href="https://github.com/Mil1n/Steam-Achievement-Manager/releases/tag/7.3.0">Релиз и SHA-256</a> &nbsp;·&nbsp;
+  <a href="https://github.com/Mil1n/Steam-Achievement-Manager/releases/download/10.0.0/SteamAchievementManager-10.0.0.zip"><strong>↓ Скачать 10.0.0 · Windows ZIP</strong></a> &nbsp;·&nbsp;
+  <a href="https://github.com/Mil1n/Steam-Achievement-Manager/releases/tag/10.0.0">Релиз и SHA-256</a>
+</p>
+
+<p align="center">
   <a href="#первый-запуск">Первый запуск</a> &nbsp;·&nbsp;
   <a href="#карточки-steam">Карточки</a> &nbsp;·&nbsp;
   <a href="#бесплатные-игры-и-раздачи">Раздачи</a> &nbsp;·&nbsp;
@@ -22,14 +25,14 @@
   <samp>Windows x86 &nbsp; / &nbsp; .NET Framework 4.8 &nbsp; / &nbsp; Русский + English &nbsp; / &nbsp; zlib</samp>
 </p>
 
+> [!TIP]
+> **Новое в [SAM 10.0.0](docs/changes/10.0.0.md)** · Во вкладке [Бесплатно](#бесплатные-игры-и-раздачи) нажмите **Скрыть свои** и выберите игру. При первом запросе подтвердите вход через Steam Guard на телефоне. Дальше достаточно одного клика в SAM.
+
 | Библиотека · Тёмная тема | Достижения · Светлая тема |
 | :--- | :--- |
 | [![Карточки игр с отметками установки и звёздами избранного](docs/images/library-ru.png)](docs/images/library-ru.png) | [![В Blue Horizon открыты два достижения из четырёх, ещё одно отмечено для открытия](docs/images/editor-ru.png)](docs/images/editor-ru.png) |
 
-<p align="center"><em>SAM 10.0 · Все снимки сделаны на вымышленных данных. Нажмите на снимок для увеличения.</em></p>
-
-> [!NOTE]
-> **SAM 10.0.0 в ветке `master`** · В разделе [Бесплатно](#бесплатные-игры-и-раздачи) теперь видны ваши игры. Остальные можно запросить прямо в SAM без перехода в браузер. Чтобы попробовать новые функции, [соберите проект](#сборка). По ссылке выше доступен предыдущий релиз 7.3.0.
+<p align="center"><em>SAM 10.0.0 · Все снимки сделаны на вымышленных данных. Нажмите на снимок для увеличения.</em></p>
 
 ### Возможности
 
@@ -42,7 +45,7 @@
 
 ## Первый запуск
 
-1. **Распакуйте SAM.** Скачайте [архив для Windows](https://github.com/Mil1n/Steam-Achievement-Manager/releases/download/7.3.0/SteamAchievementManager-7.3.0.zip) или [соберите проект](#сборка). Распакуйте весь архив в отдельную папку вне каталога Steam. Оставьте оба EXE, файлы конфигурации и все DLL вместе.
+1. **Установите или обновите SAM.** Скачайте [архив для Windows](https://github.com/Mil1n/Steam-Achievement-Manager/releases/download/10.0.0/SteamAchievementManager-10.0.0.zip) или [соберите проект](#сборка). В версии 10 появились новые DLL. Распакуйте весь архив в новую папку вне каталога Steam и запускайте программу оттуда.
 2. **Проверьте аккаунт.** Войдите в настольный клиент Steam и запустите **`SAM.Picker.exe`**. Для чтения библиотеки достаточно входа в Steam на ПК. Для получения новых лицензий понадобится Steam Guard на телефоне.
 3. **Выберите игру.** Найдите её по названию и нажмите на карточку. Если знаете AppID, введите его и нажмите **Enter**. Например, в адресе магазина `/app/440/` номер игры — `440`.
 4. **Настройте библиотеку.** Звезда на карточке добавляет игру в избранное. Кнопки языка и темы вверху меняют оформление библиотеки и новых окон игр. Язык описаний достижений зависит от данных Steam.
@@ -153,10 +156,10 @@ SAM обрабатывает игры по одной, проверяет акк
 <details>
 <summary><strong>Как проверить скачанный архив?</strong></summary>
 
-Файлы SAM не имеют цифровой подписи. Если в описании релиза указан SHA-256, сравните его с хешем скачанного ZIP перед запуском. В PowerShell укажите имя своего архива.
+Файлы SAM не имеют цифровой подписи. Перед запуском сравните SHA-256 архива со значением в [описании релиза](https://github.com/Mil1n/Steam-Achievement-Manager/releases/tag/10.0.0). Откройте PowerShell в папке со скачанным ZIP и выполните команду ниже.
 
 ```powershell
-Get-FileHash .\SteamAchievementManager-7.3.0.zip -Algorithm SHA256
+Get-FileHash .\SteamAchievementManager-10.0.0.zip -Algorithm SHA256
 ```
 
 </details>
