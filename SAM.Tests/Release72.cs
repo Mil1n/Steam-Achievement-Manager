@@ -161,6 +161,7 @@ namespace SAM.Tests
 
         private sealed class StoreStub : IOfferSource
         {
+            public TaskCompletionSource<GameInfo> Delayed;
             public bool Expired;
             public bool Offline;
             public Task<List<GameInfo>> Search(bool specials, CancellationToken token)
@@ -173,7 +174,7 @@ namespace SAM.Tests
                     }
                 });
             }
-            public Task<GameInfo> Lookup(uint id, CancellationToken token) => Task.FromResult(
+            public Task<GameInfo> Lookup(uint id, CancellationToken token) => Delayed?.Task ?? Task.FromResult(
                 Expired ? null : new GameInfo(id, "normal") { Name = "Summer", Offer = OfferKind.Giveaway });
         }
 
@@ -181,18 +182,18 @@ namespace SAM.Tests
         {
             Picker::SAM.Shared.Preferences.Russian = false;
             var store = new StoreStub();
-            using var form = new GamePicker(new Library(), store);
+            using var form = new GamePicker(new Library(), store, new LicenseStub());
             form.Show();
             PumpUntil(() => Button(form, "Refresh").Enabled);
             var grid = form.Controls.OfType<GameGrid>().Single();
             var query = form.Controls.OfType<Picker::SAM.Shared.SearchBox>().Single().Input;
             query.Text = "amber";
             Button(form, "Free games").PerformClick();
-            Check(grid.AccessibleName == "Winter" && !Button(form, "Unlock across").Visible);
+            Check(grid.AccessibleName == "Winter · In library" && !Button(form, "Unlock across").Visible);
             query.Text = "https://store.steampowered.com/app/321/";
-            Button(form, "+ Add game").PerformClick();
-            Check(Preferences.Read("offers") == "321" && grid.AccessibleName == "Summer");
-            Check(Button(form, "View on Steam").Enabled);
+            Button(form, "+ Add to library").PerformClick();
+            Check(Preferences.Read("offers") == "321" && grid.AccessibleName == "Summer · In library");
+            Check(!Button(form, "In library").Enabled);
             Button(form, "All games").PerformClick();
             Check(query.Text == "amber" && grid.AccessibleName == "Amber Isles");
             Button(form, "Free games").PerformClick();
@@ -202,7 +203,7 @@ namespace SAM.Tests
             store.Offline = true;
             query.Clear();
             Button(form, "Refresh").PerformClick();
-            Check(grid.Current == -1 && Button(form, "Steam Store").Enabled);
+            Check(grid.Current == -1 && !Button(form, "+ Add to library").Enabled);
             form.Close();
         }
 

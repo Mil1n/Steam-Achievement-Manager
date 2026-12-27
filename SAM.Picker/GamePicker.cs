@@ -54,10 +54,11 @@ namespace SAM.Picker
         private bool _loading;
         private ulong _owner;
 
-        public GamePicker(IGameLibrary library, IOfferSource store = null)
+        public GamePicker(IGameLibrary library, IOfferSource store = null, IFreeLicenses licenses = null)
         {
             _library = library;
             _store = store ?? new StoreOffers();
+            _licenses = licenses ?? new FreeLicenses();
             foreach (var id in Read("offers").Split(','))
                 if (uint.TryParse(id, out uint value) && value != 0) _tracked.Add(value);
             foreach (var id in Read("favorites").Split(','))
@@ -81,6 +82,7 @@ namespace SAM.Picker
             try
             {
                 _library.Poll();
+                PollLicenses();
                 if (InStore && !_fetching && !_checking && DateTime.UtcNow >= _nextRefresh) LoadOffers();
                 if (_dirty) { _dirty = false; Filter(false); }
             }
@@ -107,7 +109,7 @@ namespace SAM.Picker
                 var checkedIds = new HashSet<uint>();
                 var existing = await Task.Run(_library.Cached, token);
                 token.ThrowIfCancellationRequested();
-                var local = installed.Union(_favoritesIds).Union(_tracked).Union(_visited).ToDictionary(id => id,
+                var local = installed.Union(_favoritesIds).Union(_tracked).Union(_claimed).ToDictionary(id => id,
                     id => existing.TryGetValue(id, out var type) ? type : "normal");
                 await Check(local);
                 Filter(false);
@@ -179,7 +181,12 @@ namespace SAM.Picker
 
         private void Reload()
         {
-            if (InStore) LoadOffers();
+            if (InStore)
+            {
+                if (_owner != _library.User) LoadGames();
+                RefreshAccess();
+                LoadOffers();
+            }
             else LoadGames();
         }
 
@@ -195,14 +202,18 @@ namespace SAM.Picker
                 LayoutPicker();
             }
             ViewLabels();
-            if (InStore && DateTime.UtcNow >= _nextRefresh) LoadOffers();
+            if (InStore)
+            {
+                RefreshAccess();
+                if (DateTime.UtcNow >= _nextRefresh) LoadOffers();
+            }
             Filter(true);
         }
 
         private void ViewLabels()
         {
-            _typeMenu.Text = InStore ? L("Steam Store ↗", "Магазин ↗") : L("Game types  ▾", "Типы игр  ▾");
-            _search.Hint = InStore ? L("Search, or paste a Steam store link / AppID to add", "Поиск или добавление по ссылке Steam / AppID")
+            _typeMenu.Text = InStore ? L("Hide owned", "Скрыть свои") : L("Game types  ▾", "Типы игр  ▾");
+            _search.Hint = InStore ? L("Search or enter a Steam link / AppID to claim", "Поиск или получение по ссылке Steam / AppID")
                 : L("Search by name or enter an AppID", "Найти игру по названию или ввести AppID");
         }
 
@@ -215,7 +226,9 @@ namespace SAM.Picker
             _free.Selected = InStore;
             _cards.Selected = _badges.Visible = _inventory.Visible = InCards;
             _batch.Visible = !InStore && !InCards;
-            _typeMenu.Selected = InCards && _knownCardsOnly;
+            _disconnect.Visible = InStore && _signedIn;
+            _disconnect.Enabled = !_checking;
+            _typeMenu.Selected = InStore ? _hideOwned : InCards && _knownCardsOnly;
             _batch.Enabled = !_loading && _games.Values.Any(game => game.Type == "normal");
             _refresh.Enabled = InStore ? !_fetching && !_checking : !_loading;
             if (InStore) { FilterOffers(query, reset); return; }
@@ -294,13 +307,18 @@ namespace SAM.Picker
             dialog.ShowDialog(this);
         }
 
+        private void Visit(string url)
+        {
+            try { Process.Start(new ProcessStartInfo(url) { UseShellExecute = true })?.Dispose(); }
+            catch (Win32Exception ex) { MessageBox.Show(this, ex.Message, Text, MessageBoxButtons.OK, MessageBoxIcon.Warning); }
+        }
+
         private void OpenSelected()
         {
             if (InStore)
             {
                 if (_checking) return;
-                if (StoreOffers.TryAppId(_search.Input.Text, out uint appId) &&
-                    (!_tracked.Contains(appId) || !_offers.ContainsKey(appId))) AddOffer(appId);
+                if (StoreOffers.TryAppId(_search.Input.Text, out uint appId)) Claim(appId, true);
                 else if (_grid.Current >= 0) Open(_visible[_grid.Current]);
                 return;
             }
@@ -316,7 +334,7 @@ namespace SAM.Picker
 
         private void Open(GameInfo game)
         {
-            if (game.Offer != OfferKind.None) { OpenStore(game.Id); return; }
+            if (game.Offer != OfferKind.None) { Claim(game.Id, false); return; }
             if (game.Id == 0 || !_library.Owns(game.Id) || InCards && (_owner == 0 || _owner != _library.User))
             {
                 MessageBox.Show(this, L("This game is unavailable on the current account.",

@@ -53,7 +53,11 @@ namespace SAM.Picker
             return (width - 16) * 69 / 184 + 83;
         }
 
-        protected override string Describe(int index) => _items[index].Name;
+        protected override string Describe(int index)
+        {
+            var game = _items[index];
+            return game.Offer == OfferKind.None ? game.Name : game.Name + " · " + game.AccessLabel;
+        }
 
         protected override void Activate(int index, Keys key, Point? point)
         {
@@ -87,10 +91,20 @@ namespace SAM.Picker
             Label(g, game.Name, Strong, Ink, new Rectangle(card.X + Px(14), art.Bottom + Px(7),
                 card.Width - Px(58), Px(23)));
             bool offer = game.Offer != OfferKind.None;
-            string detail = offer ? L("View on Steam ↗", "Получить в Steam ↗") :
-                _cards && !game.HasCards ? L("Support unknown", "Нет данных о картах") : "AppID " + game.AppId;
-            Label(g, detail, Small, offer ? Accent : Muted, new Rectangle(card.X + Px(14),
-                art.Bottom + Px(30), card.Width - Px(55), Px(23)));
+            if (offer)
+            {
+                var color = game.Access == LibraryAccess.Owned ? Accent :
+                    game.Access == LibraryAccess.Unknown ? Muted : Warning;
+                using var dot = new SolidBrush(color);
+                g.FillEllipse(dot, card.X + Px(14), art.Bottom + Px(38), Px(7), Px(7));
+                Label(g, game.AccessLabel, Small, color, new Rectangle(card.X + Px(28),
+                    art.Bottom + Px(30), card.Width - Px(65), Px(23)));
+            }
+            else
+            {
+                string detail = _cards && !game.HasCards ? L("Support unknown", "Нет данных о картах") : "AppID " + game.AppId;
+                Label(g, detail, Small, Muted, new Rectangle(card.X + Px(14), art.Bottom + Px(30), card.Width - Px(55), Px(23)));
+            }
             if (game.Installed || offer || _cards && game.HasCards)
             {
                 bool promo = game.Offer == OfferKind.Giveaway;

@@ -24,7 +24,8 @@ namespace SAM.Tests
             public event Action<uint> DataChanged;
             public void Poll() { }
             public ulong User { get; set; } = 17;
-            public bool Owns(uint id) => id != 50;
+            public HashSet<uint> Missing { get; } = new();
+            public bool Owns(uint id) => id != 50 && !Missing.Contains(id);
             public HashSet<uint> Installed() => new() { 1, 2, 6, 8, 10 };
             public Dictionary<uint, string> Cached() => Enumerable.Range(1, 28).Append(50).ToDictionary(i => (uint)i, i => "normal");
             public Task<Dictionary<uint, string>> Fetch(CancellationToken token)
@@ -77,6 +78,10 @@ namespace SAM.Tests
             Application.SetUnhandledExceptionMode(UnhandledExceptionMode.ThrowException);
             Test("Library offline, favorites, themes and localization", LibraryWindow);
             Test("Store tab, manual promotion, expiry and offline fallback", StoreWindow);
+            Test("Steam Guard dialog rendering, cancellation, confirmation and failure", GuardWindow);
+            Test("One-click grant, pending sync, library refresh and hide owned", FreeWindow);
+            Test("Steam Guard cancellation, account checks and rejection", FreeFailures);
+            Test("Manual free offer and stale lookups", FreeLookup);
             Test("Batch confirmation, progress and stop", BatchWindow);
             Test("Trading card tab, filters and store separation", CardTab);
             Test("Steam launch, inventory delta, consent and manual stop", CardWindow);

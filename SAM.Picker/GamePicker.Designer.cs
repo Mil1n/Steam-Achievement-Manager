@@ -16,7 +16,7 @@ namespace SAM.Picker
         private readonly Timer _timer = new() { Interval = 120 };
         private readonly ContextMenuStrip _types = new();
         private ActionButton _all, _favorites, _local, _free, _cards, _batch, _typeMenu, _open, _theme, _language, _refresh;
-        private ActionButton _badges, _inventory;
+        private ActionButton _badges, _inventory, _disconnect;
         private readonly Label _status = new() { TextAlign = ContentAlignment.MiddleLeft, AutoEllipsis = true };
         private readonly Label _count = new() { TextAlign = ContentAlignment.MiddleRight };
 
@@ -40,10 +40,11 @@ namespace SAM.Picker
             _cards = new ActionButton("", () => SelectView(LibraryView.Cards), ButtonKind.Tab);
             _badges = new ActionButton("", () => Visit(CardLinks.Badges));
             _inventory = new ActionButton("", () => Visit(CardLinks.Inventory));
+            _disconnect = new ActionButton("", DisconnectLicenses);
             _batch = new ActionButton("", ShowBatch, ButtonKind.Risk);
             _typeMenu = new ActionButton("", () =>
             {
-                if (InStore) Visit(StoreOffers.Browse);
+                if (InStore) { _hideOwned = !_hideOwned; Filter(true); }
                 else if (InCards) { _knownCardsOnly = !_knownCardsOnly; Filter(true); }
                 else _types.Show(_typeMenu, 0, _typeMenu.Height);
             });
@@ -52,6 +53,7 @@ namespace SAM.Picker
             _theme = new ActionButton("", ToggleTheme);
             _refresh = new ActionButton("", Reload);
             _grid.OpenGame += Open;
+            _grid.CurrentChanged += () => { if (InStore) OfferButton(); };
             _grid.ToggleFavorite += ToggleFavorite;
             _search.Input.TextChanged += (_, __) => Filter(true);
             _search.Input.KeyDown += (_, e) =>
@@ -65,7 +67,7 @@ namespace SAM.Picker
                 if (e.Control && e.KeyCode == Keys.F) { _search.Input.Focus(); _search.Input.SelectAll(); e.SuppressKeyPress = true; }
                 if (e.KeyCode == Keys.F5 && _refresh.Enabled) Reload();
             };
-            Controls.AddRange(new Control[] { _search, _open, _all, _local, _favorites, _free, _cards, _batch, _badges, _inventory, _typeMenu,
+            Controls.AddRange(new Control[] { _search, _open, _all, _local, _favorites, _free, _cards, _batch, _badges, _inventory, _disconnect, _typeMenu,
                 _grid, _refresh, _language, _theme, _status, _count });
             _count.Font = Strong;
             _status.Font = Body;
@@ -100,7 +102,8 @@ namespace SAM.Picker
             Place(_batch, w - 350, h - 45, 320, 38);
             Place(_badges, w - 350, h - 45, 154, 38);
             Place(_inventory, w - 184, h - 45, 154, 38);
-            int right = InStore ? w - 30 : w - 362;
+            Place(_disconnect, w - 192, h - 45, 162, 38);
+            int right = InStore ? w - (_signedIn ? 206 : 30) : w - 362;
             Place(_status, 30, h - 48, right - 235, 42);
             Place(_count, right - 200, h - 48, 200, 42);
         }
@@ -116,7 +119,7 @@ namespace SAM.Picker
             _types.BackColor = Card;
             _types.ForeColor = Ink;
             _types.RenderMode = ToolStripRenderMode.System;
-            Text = "Steam Achievement Manager 7.3";
+            Text = "Steam Achievement Manager 10.0";
             _language.Text = Russian ? "EN" : "RU";
             _theme.Text = Dark ? L("Light theme", "Светлая тема") : L("Dark theme", "Тёмная тема");
             _refresh.Text = L("Refresh", "Обновить");
@@ -126,6 +129,7 @@ namespace SAM.Picker
             _free.Text = L("Free games", "Бесплатно");
             _cards.Text = L("Cards", "Карточки");
             _badges.Text = L("Badges ↗", "Значки ↗");
+            _disconnect.Text = L("End QR session", "Отключить сеанс");
             _inventory.Text = L("Inventory ↗", "Инвентарь ↗");
             _batch.Text = L("Unlock across all games (Warning)", "Открыть всё во всех играх (Риск)");
             ViewLabels();
@@ -158,7 +162,7 @@ namespace SAM.Picker
             Box(g, new Rectangle(Px(30), Px(22), Px(48), Px(48)), 12, Tint);
             Trophy(g, Px(33), Px(25));
             Label(g, L("Library", "Библиотека"), Title, Ink, new Rectangle(Px(94), Px(15), Px(290), Px(37)));
-            Label(g, "Steam Achievement Manager   /   7.3", Small, Muted,
+            Label(g, "Steam Achievement Manager   /   10.0", Small, Muted,
                 new Rectangle(Px(95), Px(50), Px(300), Px(23)));
             using var pen = new Pen(Line);
             g.DrawLine(pen, Px(30), ClientSize.Height - Px(52), ClientSize.Width - Px(30), ClientSize.Height - Px(52));
@@ -169,6 +173,7 @@ namespace SAM.Picker
             if (disposing && !IsDisposed)
             {
                 _stop.Cancel();
+                _licenses.Disconnect();
                 _timer.Dispose();
                 _types.Dispose();
                 _stop.Dispose();

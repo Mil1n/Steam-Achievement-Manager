@@ -152,7 +152,7 @@ namespace SAM.Tests
             query.Clear();
             Capture(form, "cards");
             Button(form, "Бесплатно").PerformClick();
-            Check(grid.AccessibleName == "Winter" && !Button(form, "Значки").Visible);
+            Check(grid.AccessibleName == "Winter · В библиотеке" && !Button(form, "Значки").Visible);
             Button(form, "Все игры").PerformClick();
             Check(grid.AccessibleName == "Amber Isles" && Button(form, "Открыть всё").Visible);
             form.Close();

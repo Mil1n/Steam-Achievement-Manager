@@ -16,6 +16,7 @@ namespace SAM.Shared
         private int _count;
         private int _hover = -1;
         protected readonly Artwork Images;
+        public event Action CurrentChanged;
         public int Current { get; private set; } = -1;
         public string EmptyText { get; set; }
         protected abstract int ColumnWidth { get; }
@@ -129,6 +130,7 @@ namespace SAM.Shared
             Current = hit;
             var bounds = BoundsAt(hit);
             AccessibleName = Describe(hit);
+            CurrentChanged?.Invoke();
             Activate(hit, Keys.None, new Point(e.X - bounds.Left, e.Y - bounds.Top));
             Invalidate();
         }
@@ -158,6 +160,7 @@ namespace SAM.Shared
             if (bounds.Top < 0) ScrollTo(_scroll.Value + bounds.Top);
             if (bounds.Bottom > Height) ScrollTo(_scroll.Value + bounds.Bottom - Height);
             AccessibleName = Describe(Current);
+            CurrentChanged?.Invoke();
             if (e.KeyCode == Keys.Enter || e.KeyCode == Keys.Space)
                 Activate(Current, e.KeyCode, null);
             Invalidate();

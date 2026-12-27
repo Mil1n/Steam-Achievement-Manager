@@ -8,7 +8,7 @@
 
 <p align="center">
   <a href="README.ru.md"><strong>По-русски</strong></a> &nbsp;·&nbsp;
-  <a href="https://github.com/Mil1n/Steam-Achievement-Manager/releases/download/7.3.0/SteamAchievementManager-7.3.0.zip"><strong>↓ Download 7.3.0 · ZIP</strong></a> &nbsp;·&nbsp;
+  <a href="https://github.com/Mil1n/Steam-Achievement-Manager/releases/download/7.3.0/SteamAchievementManager-7.3.0.zip"><strong>↓ Stable 7.3.0 · ZIP</strong></a> &nbsp;·&nbsp;
   <a href="https://github.com/Mil1n/Steam-Achievement-Manager/releases/tag/7.3.0">Release and SHA-256</a> &nbsp;·&nbsp;
   <a href="#quick-start">Quick start</a> &nbsp;·&nbsp;
   <a href="#steam-trading-cards">Cards</a> &nbsp;·&nbsp;
@@ -26,10 +26,10 @@
 | :--- | :--- |
 | [![Eight game cards with installed badges and favorite stars](docs/images/library-en.png)](docs/images/library-en.png) | [![Blue Horizon with two of four achievements unlocked and one pending unlock](docs/images/editor-en.png)](docs/images/editor-en.png) |
 
-<p align="center"><em>SAM 7.3 · All screenshots use fictional games and sample data. Select an image to enlarge it.</em></p>
+<p align="center"><em>SAM 10.0 · All screenshots use fictional games and sample data. Select an image to enlarge it.</em></p>
 
 > [!NOTE]
-> **New in 7.3.0** · Open [Steam Trading Cards](#steam-trading-cards) to check a game badge, choose a session and track inventory changes.
+> **SAM 10.0.0 on `master`** · The [Free games](#free-games-and-giveaways) tab shows which games you own and lets you request free licenses without opening a browser. [Build the solution](#build) to try these features. The stable download above is still 7.3.0.
 
 ### Features
 
@@ -37,13 +37,13 @@
 | --- | --- | --- |
 | Get Steam trading cards | **Cards → Trading cards** | Check the game badge, choose a mode and track inventory changes. |
 | Unlock achievements in a game | **Achievements → Unlock all** | The button shows the number of eligible changes. Filtering limits the action to visible rows. |
-| Find a giveaway | **Free games** | Gold labels identify 100% discounts. Add a game by store link or AppID. |
+| Claim a free game | **Free games → + Add to library** | Choose **Hide owned**, click a game or paste a Steam link. |
 | Process your library | **Unlock across all games (Warning)** | Review the list of games first. SAM starts sending changes to Steam after confirmation. |
 
 ## Quick start
 
-1. **Get the app.** Download the [Windows ZIP](https://github.com/Mil1n/Steam-Achievement-Manager/releases/download/7.3.0/SteamAchievementManager-7.3.0.zip) or [build the solution](#build). Extract the entire package into its own folder outside the Steam installation. Keep the two executables, both configuration files and `SAM.API.dll` together.
-2. **Check the account.** Start the Steam desktop client and sign in. Launch **`SAM.Picker.exe`**. SAM uses the current Steam session without asking for your password.
+1. **Get the app.** Download the [Windows ZIP](https://github.com/Mil1n/Steam-Achievement-Manager/releases/download/7.3.0/SteamAchievementManager-7.3.0.zip) or [build the solution](#build). Extract the entire package into its own folder outside the Steam installation. Keep the two executables, both configuration files and all DLLs together.
+2. **Check the account.** Start the Steam desktop client and sign in. Launch **`SAM.Picker.exe`**. SAM reads your library through the desktop client. To request a free license, you also need Steam Guard on your phone.
 3. **Choose a game.** Search by title, click a card, or type the numeric AppID and press **Enter**. In a Steam store URL such as `/app/440/`, the AppID is `440`.
 4. **Explore.** Star a game to keep it in Favorites. Use the theme and language buttons in the library before opening a game. Steam supplies the language of achievement descriptions.
 
@@ -98,13 +98,19 @@ Choose 30 minutes or 1, 2 or 4 hours. Acknowledge the risk and press **Start ses
 
 ## Free games and giveaways
 
-<p align="center"><img src="docs/images/free-en.png" width="840" alt="Free games tab with two example giveaways and six free games"></p>
+<p align="center"><img src="docs/images/free-en.png" width="840" alt="Free games with library status labels and the Hide owned filter"></p>
 
-1. Open **Free games**. SAM requests up to 50 results each for free games and special offers from Steam Store. Star an offer to pin it to the top.
-2. Found a promotion elsewhere? Paste a store link like `https://store.steampowered.com/app/440/` or an AppID into the search field and choose **+ Add game**. SAM checks the price and pins eligible offers. If the check fails, you can still open the store page.
-3. Select a card, check your regional price, terms and deadline, then claim the license **in Steam Store**. Return to **All games** and press <kbd>F5</kbd> to refresh your library.
+1. **Find a game.** Open **Free games** and check the library label on each card. Choose **Hide owned** to remove games you already have from the results. Star an offer to pin it to the top.
+2. **Click the card** or choose **+ Add to library**. For a promotion you found elsewhere, paste an AppID or a link like `https://store.steampowered.com/app/440/` and press <kbd>Enter</kbd>. SAM checks new offers and pins eligible games.
+3. **Scan the QR code on your first request** using Steam Guard on your phone. Confirm the SAM sign-in for the same account you use on your PC. SAM then requests the selected game. Additional requests take one click during the same session.
+4. **Wait for the “In library” label.** While SAM waits for the Steam desktop client to confirm ownership, the card shows “Syncing…”. Once confirmed, the game also appears under **All games**. Press <kbd>F5</kbd> to check again.
 
-The selection may be incomplete. The open tab refreshes every ten minutes. Press <kbd>F5</kbd> to check now. Expired promotions drop out on refresh. If the feed fails, select **Steam Store** to open [Steam search](https://store.steampowered.com/search/?maxprice=free&category1=998).
+> [!IMPORTANT]
+> Scan only the code displayed in the SAM window you opened. Never share it. SAM never asks for your password or saves login tokens to disk. Select **End QR session** or close SAM to disconnect. Your Steam desktop client stays open.
+
+**Which games qualify?** SAM requests free licenses only. It never initiates a purchase, installs a game or opens a browser from this tab. Steam decides eligibility based on your account, region and the terms of the offer. Some 100% discounts require store checkout. In that case SAM shows the refusal.
+
+The open tab refreshes up to 50 free games and 50 special offers every ten minutes. The selection can be incomplete. Expired promotions drop out on refresh. If a card shows “Status unavailable”, check your desktop Steam sign-in and press <kbd>F5</kbd>.
 
 ## Library-wide unlocks
 
@@ -188,20 +194,20 @@ msbuild SAM.sln /m /p:Configuration=Release /p:Platform=x86
 .\upload\SAM.Picker.exe
 ```
 
-The solution targets x86 for the native Steam client bindings. It also runs on 64-bit Windows with x86 support. Release builds go to `upload\`. Include [LICENSE.txt](LICENSE.txt) when distributing a build.
+The solution targets x86 for the native Steam client bindings. It also runs on 64-bit Windows with x86 support. Release builds go to `upload\`. Include [LICENSE.txt](LICENSE.txt) and [third-party notices](THIRD-PARTY-NOTICES.txt) when distributing a build.
 
 <details>
 <summary><strong>Run the tests without Steam</strong></summary>
 
 ```powershell
-# 22 offline checks
+# 23 offline checks
 .\SAM.Tests\bin\x86\Release\net48\SAM.Tests.exe
 
-# The same checks plus seven window tests in a graphical session
+# The same checks plus eleven window tests in a graphical session
 .\SAM.Tests\bin\x86\Release\net48\SAM.Tests.exe --ui
 ```
 
-The tests use temporary settings and simulated Steam responses. They cover schema parsing, filters, statistic rules, failed saves, callback matching and read-back verification. Other checks cover sale prices, card counts, timers, account changes and worker communication. Live card drops, store offers and Steam writes still require verification on Windows.
+The tests use temporary settings and simulated Steam responses. They cover schema parsing, filters, statistic rules, failed saves, callback matching and read-back verification. Other checks cover declined licenses, cancelled sign-ins, library sync, sale prices, card counts, timers, account changes and worker communication. Live Steam Guard sign-in, license grants, card drops and Steam writes still require verification on Windows.
 
 </details>
 
@@ -231,5 +237,7 @@ The tests use temporary settings and simulated Steam responses. They cover schem
 ## Credits and license
 
 This fork modifies [Steam Achievement Manager 7.0.41](https://github.com/gibbed/SteamAchievementManager/tree/de8b71048a0cee3c3e97cd8535e0f55ca86513e4) by Rick Gibbed and [contributors](https://github.com/gibbed/SteamAchievementManager/graphs/contributors), including Pavel Djundik and Laurent B. Original interface assets include [Fugue Icons](https://p.yusukekamiyamane.com/).
+
+Free license requests use [SteamKit2](https://github.com/SteamRE/SteamKit) and [QRCoder](https://github.com/Shane32/QRCoder).
 
 Distributed under the [zlib license](LICENSE.txt). Preserve the original notices and identify modified versions. This project is independent of Valve Corporation.

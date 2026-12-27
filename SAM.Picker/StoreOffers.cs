@@ -25,7 +25,6 @@ namespace SAM.Picker
     // Public, unauthenticated store data. Only Steam can grant a license or confirm a regional price.
     internal sealed class StoreOffers : IOfferSource
     {
-        public const string Browse = "https://store.steampowered.com/search/?maxprice=free&category1=998";
         private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(1);
         private const RegexOptions Options = RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.Singleline;
         private static readonly Regex Rows = new(@"<a\s+([^>]+)>(.*?)</a>", Options, Timeout);

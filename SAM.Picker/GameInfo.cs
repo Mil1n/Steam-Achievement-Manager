@@ -25,11 +25,22 @@ using System.Globalization;
 
 namespace SAM.Picker
 {
+    internal enum LibraryAccess { Unknown, Missing, Owned, Requesting, Syncing }
+
     internal sealed class GameInfo
     {
         public uint Id { get; }
         public string Type { get; set; }
         public OfferKind Offer { get; set; }
+        public LibraryAccess Access { get; set; }
+        public string AccessLabel => Access switch
+        {
+            LibraryAccess.Owned => Shared.Preferences.L("In library", "В библиотеке"),
+            LibraryAccess.Missing => Shared.Preferences.L("Not in library", "Нет в библиотеке"),
+            LibraryAccess.Requesting => Shared.Preferences.L("Adding…", "Добавление…"),
+            LibraryAccess.Syncing => Shared.Preferences.L("Syncing…", "Синхронизация…"),
+            _ => Shared.Preferences.L("Status unavailable", "Статус неизвестен")
+        };
         public bool HasCards { get; set; }
         public bool Installed { get; set; }
         public bool Favorite { get; set; }

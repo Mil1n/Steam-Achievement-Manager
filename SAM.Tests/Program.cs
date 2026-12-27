@@ -47,6 +47,7 @@ namespace SAM.Tests
                 Test("Settings persistence and cached catalog", Cache);
                 Test("Store links, search markup, deduplication and free weekends", Offers);
                 Test("Free games, full discounts, paid offers and missing prices", ManualPrices);
+                Test("Steam Guard QR origin and unauthenticated license guard", FreeSession);
                 Test("Batch scope, protected rows, matching callbacks and verification", BatchSuccess);
                 Test("Batch account changes, cancellation and unconfirmed writes", BatchFailures);
                 Test("Isolated worker process, approval and cancellation", WorkerProcess);

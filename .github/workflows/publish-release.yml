@@ -18,15 +18,15 @@ permissions:
   contents: write
 
 concurrency:
-  group: publish-release-7.3.0
+  group: publish-release-10.0.0
   cancel-in-progress: false
 
 env:
-  RELEASE_VERSION: '7.3.0'
+  RELEASE_VERSION: '10.0.0'
 
 jobs:
   publish:
-    name: Windows x86 · SAM 7.3.0
+    name: Windows x86 · SAM 10.0.0
     if: github.repository_id == '1250538183'
     runs-on: windows-2022
 
@@ -64,7 +64,6 @@ jobs:
         run: .\SAM.Tests\bin\x86\Release\net48\SAM.Tests.exe --ui
 
       - name: Package portable build
-        if: github.event_name == 'push' || github.event.inputs.validate_only == 'false'
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
@@ -81,7 +80,12 @@ jobs:
               'upload\SAM.Picker.exe.config'
               'upload\SAM.Game.exe.config'
               'upload\SAM.API.dll'
+              'upload\SteamKit2.dll'
+              'upload\QRCoder.dll'
+              'upload\protobuf-net.dll'
+              'upload\protobuf-net.Core.dll'
               'LICENSE.txt'
+              'THIRD-PARTY-NOTICES.txt'
           )
 
           foreach ($relativePath in $releaseFiles) {
@@ -92,6 +96,10 @@ jobs:
               Copy-Item -LiteralPath $sourcePath -Destination $packageDirectory
           }
 
+          # Include framework support assemblies resolved by NuGet alongside the application.
+          Get-ChildItem -LiteralPath 'upload' -Filter '*.dll' -File |
+              Copy-Item -Destination $packageDirectory -Force
+
           git log --date=short --pretty=format:'%h %ad %s (%an)' |
               Set-Content -LiteralPath (Join-Path $packageDirectory 'git-log.txt') -Encoding utf8
 
@@ -101,37 +109,37 @@ jobs:
           $hash = (Get-FileHash -LiteralPath $archivePath -Algorithm SHA256).Hash.ToLowerInvariant()
           $releaseNotesPath = Join-Path $env:RUNNER_TEMP 'release-notes.md'
           $releaseNotes = @'
-          **[↓ Скачать для Windows · Download for Windows](https://github.com/Mil1n/Steam-Achievement-Manager/releases/download/7.3.0/SteamAchievementManager-7.3.0.zip)**  ·  [Русская инструкция](https://github.com/Mil1n/Steam-Achievement-Manager/blob/7.3.0/README.ru.md)  ·  [English guide](https://github.com/Mil1n/Steam-Achievement-Manager/blob/7.3.0/README.md)
+          **[↓ Скачать для Windows · Download for Windows](https://github.com/Mil1n/Steam-Achievement-Manager/releases/download/10.0.0/SteamAchievementManager-10.0.0.zip)**  ·  [Русская инструкция](https://github.com/Mil1n/Steam-Achievement-Manager/blob/10.0.0/README.ru.md)  ·  [English guide](https://github.com/Mil1n/Steam-Achievement-Manager/blob/10.0.0/README.md)
 
-          ## Что нового в 7.3.0
+          ## Что нового в 10.0.0
 
-          - **Карточки** показывает игры с поддержкой коллекционных карточек. Страница значка поможет проверить оставшиеся выпадения.
-          - Запустите игру через Steam или выберите **Фоновый сеанс** на 30 минут, 1, 2 или 4 часа. Сеанс можно остановить вручную.
-          - Проверяйте количество обычных и металлических карточек в открытом инвентаре вручную или каждые три минуты.
+          - Во вкладке **Бесплатно** нажмите на игру или введите ссылку Steam либо AppID и выберите **+ В библиотеку**. SAM запросит бесплатную лицензию без перехода в браузер.
+          - Карточки показывают, какие игры уже есть в библиотеке. Фильтр **Скрыть свои** оставит только остальные.
+          - При первом запросе подтвердите вход через QR-код в мобильном Steam Guard. Выберите тот же аккаунт, что и на ПК. Завершить сеанс можно кнопкой **Отключить сеанс** или при закрытии SAM.
 
           **Первый запуск** · Распакуйте весь ZIP в отдельную папку вне папки Steam, войдите в настольный клиент Steam и запустите `SAM.Picker.exe`. Нужны Windows с поддержкой x86 и .NET Framework 4.8.
 
-          > [!WARNING]
-          > Карточки выдаёт Steam. Выпадения не гарантированы. Фоновый сеанс может увеличить игровое время, повлиять на возврат средств и создать риск для аккаунта.
+          > [!NOTE]
+          > Не передавайте QR-код другим. Steam решает, выдать ли лицензию. Некоторые раздачи со скидкой 100% требуют оформления в магазине. SAM не оформляет покупки и не устанавливает игры.
 
-          ## What's new in 7.3.0
+          ## What's new in 10.0.0
 
-          - **Cards** highlights games that support Steam Trading Cards. Open a game badge to check your remaining drops.
-          - Play via Steam or start a **timed background session** for 30 minutes or 1, 2 or 4 hours. You can stop the session at any time.
-          - Check regular and foil cards in your public Steam inventory manually or every three minutes.
+          - Under **Free games**, click a game or enter a Steam link or AppID and choose **+ Add to library**. SAM requests a free license without opening a browser.
+          - Check the library status on each game or choose **Hide owned** to filter your collection out of the results.
+          - On the first request, scan the QR code in Steam Guard on your phone using your desktop Steam account. Choose **End QR session** or close SAM to disconnect.
 
           **Quick start** · Extract the entire ZIP outside Steam, sign in to the desktop client and run `SAM.Picker.exe`. Requires Windows with x86 support and .NET Framework 4.8.
 
-          > [!WARNING]
-          > Steam controls card drops. Drops are not guaranteed. Background sessions can add playtime, affect refunds and put your account at risk.
+          > [!NOTE]
+          > Never share the QR code. Steam decides which licenses it issues. Some 100% discounts require store checkout. SAM cannot make purchases or install games from this tab.
 
           ## Проверка сборки · Build verification
 
-          GitHub Actions built this unsigned Windows package from [`{COMMIT_SHORT}`](https://github.com/Mil1n/Steam-Achievement-Manager/commit/{COMMIT}). Tests use simulated Steam responses. Live Steam card drops still need verification.
+          GitHub Actions built this unsigned Windows package from [`{COMMIT_SHORT}`](https://github.com/Mil1n/Steam-Achievement-Manager/commit/{COMMIT}). Tests use simulated Steam responses. Live Steam Guard sign-in and license grants still need verification.
 
           **SHA-256** · `{SHA256}`
 
-          [Changes since 7.2.0](https://github.com/Mil1n/Steam-Achievement-Manager/compare/7.2.0...7.3.0) · Modified from [gibbed/SteamAchievementManager 7.0.41](https://github.com/gibbed/SteamAchievementManager/tree/de8b71048a0cee3c3e97cd8535e0f55ca86513e4) · [zlib license](https://github.com/Mil1n/Steam-Achievement-Manager/blob/7.3.0/LICENSE.txt) · Independent of Valve Corporation.
+          [Changes since 7.3.0](https://github.com/Mil1n/Steam-Achievement-Manager/compare/7.3.0...10.0.0) · Modified from [gibbed/SteamAchievementManager 7.0.41](https://github.com/gibbed/SteamAchievementManager/tree/de8b71048a0cee3c3e97cd8535e0f55ca86513e4) · [zlib license](https://github.com/Mil1n/Steam-Achievement-Manager/blob/10.0.0/LICENSE.txt) · Independent of Valve Corporation.
           '@
 
           $releaseNotes = $releaseNotes.Trim().Replace('{COMMIT}', $env:GITHUB_SHA)

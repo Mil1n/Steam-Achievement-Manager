@@ -34,7 +34,7 @@ namespace SAM.Picker
         }
 
         public void Poll() => _client.RunCallbacks(false);
-        public ulong User => _client.SteamUser.GetSteamId();
+        public ulong User => _client.SteamUser.IsLoggedIn() ? _client.SteamUser.GetSteamId() : 0;
         public bool Owns(uint id) => _client.SteamApps008.IsSubscribedApp(id);
         public HashSet<uint> Installed() => Catalog.Installed(API.Steam.GetInstallPath());
         public Dictionary<uint, string> Cached()
