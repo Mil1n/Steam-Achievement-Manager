@@ -43,6 +43,9 @@
 | Claim a free game | **Free games → + Add to library** | Choose **Hide owned**, click a game or paste a Steam link. |
 | Process your library | **Unlock across all games (Warning)** | Review the list of games first. SAM starts sending changes to Steam after confirmation. |
 
+> [!IMPORTANT]
+> Review [account protection and privacy](SECURITY.md) before use. This is not an official Steam application.
+
 ## Quick start
 
 1. **Install or upgrade SAM.** Download the [Windows ZIP](https://github.com/Mil1n/Steam-Achievement-Manager/releases/download/10.0.0/SteamAchievementManager-10.0.0.zip) or [build the solution](#build). Version 10 includes new DLLs. Extract the entire package into a new folder outside the Steam installation and run SAM from there.

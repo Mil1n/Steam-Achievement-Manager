@@ -244,3 +244,7 @@ msbuild SAM.sln /m /p:Configuration=Release /p:Platform=x86
 Для запроса бесплатных лицензий используются [SteamKit2](https://github.com/SteamRE/SteamKit) и [QRCoder](https://github.com/Shane32/QRCoder).
 
 Проект распространяется по [лицензии zlib](LICENSE.txt). Сохраняйте исходные уведомления об авторстве и явно отмечайте изменённые версии. Проект не связан с Valve Corporation.
+
+
+> [!IMPORTANT]
+> См. [защиту аккаунта и приватность](SECURITY.ru.md). SAM не является официальным клиентом Steam.
