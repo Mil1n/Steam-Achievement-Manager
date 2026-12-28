@@ -1,0 +1,78 @@
+name: Gaming Studio portable release
+on:
+  push:
+    branches: [master]
+    paths:
+      - '.github/workflows/publish-gaming-studio.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: gaming-studio-v1
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.repository == 'Mil1n/Steam-Achievement-Manager' && github.ref == 'refs/heads/master'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Test local journal
+        working-directory: tools/gaming-studio
+        run: |
+          node --test studio.test.js
+          npm install --no-save --package-lock=false playwright@1.62.1
+          npx playwright install --with-deps chromium
+          node studio.browser.test.cjs
+      - name: Package independent browser companion
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          from zipfile import ZipFile, ZIP_DEFLATED
+          app = Path('tools/gaming-studio')
+          names = ['index.html','icon.svg','studio.css','studio-core.js','studio.js',
+                   'start_studio.bat','README.md','studio.test.js','studio.browser.test.cjs']
+          with ZipFile('SAM_Gaming_Studio.zip','w',compression=ZIP_DEFLATED) as z:
+              for n in names:
+                  z.write(app/n,'SAM-Gaming-Studio/'+n)
+              for n in ['LICENSE.txt','LICENSE-MIL1N.md']:
+                  z.write(n,'SAM-Gaming-Studio/'+n)
+          with ZipFile('SAM_Gaming_Studio.zip') as z:
+              assert z.testzip() is None
+              z.extractall('package-check')
+          PY
+          (cd package-check/SAM-Gaming-Studio && node --test studio.test.js)
+          sha256sum SAM_Gaming_Studio.zip > SAM_Gaming_Studio.zip.sha256
+      - name: Publish separate companion (keep current SAM release latest)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag=gaming-studio-v1.0.0
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json url,assets
+            exit 0
+          fi
+          cat > studio-notes.md <<'NOTES'
+          ## SAM Gaming Studio v1.0.0
+          Самостоятельный локальный журнал MIL1N:
+          - Аналитика, бэклог, личные цели и чек-листы полученных достижений.
+          - Дневник, календарь, графики по дням/неделям/месяцам.
+          - Снимки прогресса, сравнение, резервные копии JSON и импорт CSV.
+          - Карточка игрока PNG.
+
+          Скачайте ZIP, распакуйте полностью и откройте `index.html` либо `start_studio.bat` в Windows.
+          Интернет, Steam, .NET и установка не нужны. Студия не обращается к Steam и не изменяет аккаунт.
+          Основной релиз SAM 10.0.0 остаётся отдельным и не заменяется этим выпуском.
+          NOTES
+          gh release create "$tag" SAM_Gaming_Studio.zip SAM_Gaming_Studio.zip.sha256 \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest=false \
+            --title "SAM Gaming Studio v1.0.0" --notes-file studio-notes.md
+          gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json url,assets

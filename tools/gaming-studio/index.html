@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'none'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>SAM Gaming Studio • MIL1N</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="studio.css">
+  <script defer src="studio-core.js"></script>
+  <script defer src="studio.js"></script>
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="brand"><img src="icon.svg" alt="" width="44" height="44"><div><strong>MIL1N <span>SAM</span></strong><small>GAMING STUDIO · 1.0</small></div></div>
+      <p class="side-label">РАБОЧЕЕ ПРОСТРАНСТВО</p>
+      <nav aria-label="Разделы студии">
+        <button data-tab="dashboard"><span aria-hidden="true">▦</span> Обзор</button>
+        <button data-tab="library"><span aria-hidden="true">◇</span> Библиотека</button>
+        <button data-tab="achievements"><span aria-hidden="true">☆</span> Достижения и цели</button>
+        <button data-tab="diary"><span aria-hidden="true">▤</span> Игровой дневник</button>
+        <button data-tab="history"><span aria-hidden="true">◷</span> История прогресса</button>
+        <button data-tab="card"><span aria-hidden="true">▣</span> Карточка игрока</button>
+      </nav>
+      <div class="side-footer"><span class="online-dot"></span><strong>Локальный режим</strong><small>Без Steam API<br>Без входа в аккаунт</small></div>
+    </aside>
+    <main>
+      <header class="topbar"><div><span class="eyebrow">PERSONAL GAME TRACKER</span><h1 id="pageTitle">Обзор</h1></div><div class="top-actions"><button class="secondary" id="backupShortcut">Резервная копия</button><button class="primary" id="quickSession">+ Сессия</button></div></header>
+      <div class="privacy-banner"><strong>🔒 Твои данные — только у тебя.</strong><span>Отметки отражают твой личный учёт и ничего не изменяют в Steam.</span></div>
+      <div id="demoBanner" class="privacy-banner" hidden><strong>Демонстрационный режим · вымышленные данные, изменения не сохраняются</strong><button class="secondary" id="exitDemo">Выйти из демо</button></div>
+      <p id="storageWarning" class="warning" role="alert" hidden></p>
+      <p id="notice" class="notice" role="status" hidden></p>
+      <section id="workspace" aria-labelledby="pageTitle"></section>
+      <footer>© 2026 Mil1n · SAM Gaming Studio · Независимый локальный инструмент.</footer>
+    </main>
+  </div>
+</body>
+</html>

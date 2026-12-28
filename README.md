@@ -46,6 +46,17 @@
 > [!IMPORTANT]
 > Review [account protection and privacy](SECURITY.md) before use. This is not an official Steam application.
 
+## SAM Gaming Studio
+
+A separate **local gaming journal** for personal library tracking, real achievement checklists, game goals, playtime charts, calendars, progress snapshots, JSON backups and PNG player cards. It also imports the existing diary CSV format.
+
+[Download the standalone Gaming Studio ZIP](https://github.com/Mil1n/Steam-Achievement-Manager/releases/tag/gaming-studio-v1.0.0) · [Documentation](tools/gaming-studio/README.md)
+
+Open `index.html` (or `start_studio.bat` on Windows). No Steam client, login, account writes, network requests or .NET installation are needed. All information is entered by the user; the companion does not modify Steam. The main Windows SAM release is unchanged.
+
+<p align="center"><img src="docs/images/sam-dashboard.webp" width="100%" alt="Gaming Studio dashboard with fictional demo games" /></p>
+<p align="center"><img src="docs/images/sam-diary.webp" width="49%" alt="Gaming diary and calendar" /> <img src="docs/images/sam-card.webp" width="49%" alt="Local PNG player card" /></p>
+
 ## Quick start
 
 1. **Install or upgrade SAM.** Download the [Windows ZIP](https://github.com/Mil1n/Steam-Achievement-Manager/releases/download/10.0.0/SteamAchievementManager-10.0.0.zip) or [build the solution](#build). Version 10 includes new DLLs. Extract the entire package into a new folder outside the Steam installation and run SAM from there.
