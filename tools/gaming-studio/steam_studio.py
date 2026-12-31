@@ -77,8 +77,9 @@ def make_server(root, assets, port=0):
                     data = api_achievements(root,account,key,body.get("appid"))
                 else:
                     data = {"stopped":True}
-                    threading.Thread(target=self.server.shutdown, daemon=True).start()
                 self.send_json(200,data)
+                if route == "stop":
+                    threading.Thread(target=self.server.shutdown, daemon=True).start()
             except SyncError as e:
                 self.send_json(400,{"error":str(e)})
             except (ValueError,TypeError):

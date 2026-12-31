@@ -5,7 +5,7 @@ import tempfile
 import threading
 from pathlib import Path
 from unittest.mock import patch
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import sync_playwright, expect
 from steam_sync_test import fixture
 import steam_studio
 
@@ -29,7 +29,7 @@ def run():
                 page.on("request",lambda r:external.append(r.url) if not r.url.startswith(url.rsplit("/",1)[0]+"/") and r.url.startswith("http") else None)
                 page.clock.install()
                 page.goto(url)
-                page.wait_for_function("document.querySelector('#account').value==='12345'")
+                expect(page.locator("#account")).to_have_value("12345")
                 page.click("#local");page.wait_for_selector("text=Neon Horizon")
                 assert "268 ч 20 м" in page.inner_text("#metrics")
                 assert "4 ч 30 м" in page.inner_text("#metrics")
@@ -52,17 +52,17 @@ def run():
                 config.write_text(config.read_text().replace('"12500"','"12530"'))
                 # Automatic refresh uses the same real endpoint; no fake session generated.
                 page.clock.fast_forward(60001)
-                page.wait_for_function("document.querySelector('#metrics').textContent.includes('+0 ч 30 м')")
+                expect(page.locator("#metrics")).to_contain_text("+0 ч 30 м", timeout=10000)
                 if images:
                     page.set_viewport_size({"width":390,"height":844})
                     page.screenshot(path=str(Path(images)/"sam-steam-live-mobile.png"),full_page=True)
                 for width in [390,320,1280]:
                     page.set_viewport_size({"width":width,"height":844})
-                    assert page.evaluate("document.documentElement.scrollWidth")==width
+                    assert page.evaluate("() => document.documentElement.scrollWidth")==width
                 page.locator("#apiPanel summary").click()
                 page.fill("#key","a"*32);page.click("#api")
                 page.wait_for_selector("text=Neon Horizon • official fixture")
-                assert page.input_value("#key")=="" and page.evaluate("localStorage.length")==0
+                assert page.input_value("#key")=="" and page.evaluate("() => localStorage.length")==0
                 page.locator("#table button").click();page.wait_for_selector("text=First light")
                 assert "1 / 2" in page.inner_text("#achStatus")
                 page.click("#disconnect");page.wait_for_selector("text=Moonlit Valley")
