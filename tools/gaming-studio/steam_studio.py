@@ -96,7 +96,7 @@ def main():
     args = parser.parse_args()
     assets = Path(sys.executable).parent if getattr(sys,"frozen",False) else Path(__file__).resolve().parent
     server, url = make_server(args.steam_root or steam_root(), assets)
-    print("SAM Gaming Studio · keep this window open while using the dashboard.",flush=True)
+    print("SAM Gaming Studio - keep this window open while using the dashboard.",flush=True)
     print(url,flush=True)
     if not args.no_browser:
         webbrowser.open(url)
