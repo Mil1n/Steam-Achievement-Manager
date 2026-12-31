@@ -45,6 +45,7 @@ namespace SAM.Tests
                 Test("Local Steam libraries and manifest IDs", Installed);
                 Test("Catalog validation, DTD rejection and duplicates", ParseCatalog);
                 Test("Settings persistence and cached catalog", Cache);
+                Test("Invisible status guard: no shell action until enabled, confirmed continuation", PresenceGuard);
                 Test("Store links, search markup, deduplication and free weekends", Offers);
                 Test("Free games, full discounts, paid offers and missing prices", ManualPrices);
                 Test("Steam Guard QR origin and unauthenticated license guard", FreeSession);

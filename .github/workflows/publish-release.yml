@@ -3,7 +3,7 @@ name: Publish Windows Release
 on:
   push:
     branches:
-      - main
+      - master
     paths:
       - .github/workflows/publish-release.yml
   workflow_dispatch:
@@ -18,15 +18,15 @@ permissions:
   contents: write
 
 concurrency:
-  group: publish-release-10.0.0
+  group: publish-release-10.1.0
   cancel-in-progress: false
 
 env:
-  RELEASE_VERSION: '10.0.0'
+  RELEASE_VERSION: '10.1.0'
 
 jobs:
   publish:
-    name: Windows x86 · SAM 10.0.0
+    name: Windows x86 · SAM 10.1.0
     if: github.repository_id == '1250538183'
     runs-on: windows-2022
 
@@ -114,9 +114,9 @@ jobs:
 
           ## Проверка сборки · Build verification
 
-          Сборка без цифровой подписи. Тесты имитируют ответы Steam. Вход через Steam Guard и получение игр на реальном аккаунте пока не проверены.
+          Сборка без цифровой подписи. Тесты имитируют ответы Steam. Вход через Steam Guard, получение игр и фактическое переключение статуса «Невидимка» на реальном аккаунте не проверены.
 
-          This unsigned Windows build passed tests with simulated Steam responses. Live Steam Guard sign-in and license grants are unverified.
+          This unsigned Windows build passed tests with simulated Steam responses. Live Steam Guard sign-in, license grants and the Invisible client status request are unverified.
 
           [GitHub Actions](https://github.com/Mil1n/Steam-Achievement-Manager/actions/runs/{RUN}) · [Commit `{COMMIT_SHORT}`](https://github.com/Mil1n/Steam-Achievement-Manager/commit/{COMMIT})
 

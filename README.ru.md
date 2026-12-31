@@ -8,8 +8,8 @@
 
 <p align="center">
   <a href="README.md"><strong>English</strong></a> &nbsp;·&nbsp;
-  <a href="https://github.com/Mil1n/Steam-Achievement-Manager/releases/download/10.0.0/SteamAchievementManager-10.0.0.zip"><strong>↓ Скачать 10.0.0 · Windows ZIP</strong></a> &nbsp;·&nbsp;
-  <a href="https://github.com/Mil1n/Steam-Achievement-Manager/releases/tag/10.0.0">Релиз и SHA-256</a>
+  <a href="https://github.com/Mil1n/Steam-Achievement-Manager/releases/download/10.1.0/SteamAchievementManager-10.1.0.zip"><strong>↓ Скачать 10.1.0 · Windows ZIP</strong></a> &nbsp;·&nbsp;
+  <a href="https://github.com/Mil1n/Steam-Achievement-Manager/releases/tag/10.1.0">Релиз и SHA-256</a>
 </p>
 
 <p align="center">
@@ -26,6 +26,8 @@
 </p>
 
 > [!TIP]
+> **SAM 10.1.0** · Галочка «Невидимка» в библиотеке запрашивает статус через клиент Steam перед открытием окна игры. Подтвердите статус в «Друзья и чат»; при отказе окно не откроется. Снятие галочки не возвращает статус онлайн. Подробности и ограничения: [10.1.0](docs/changes/10.1.0.md).
+
 > **Новое в [SAM 10.0.0](docs/changes/10.0.0.md)** · Во вкладке [Бесплатно](#бесплатные-игры-и-раздачи) нажмите **Скрыть свои** и выберите игру. При первом запросе подтвердите вход через Steam Guard на телефоне. Дальше достаточно одного клика в SAM.
 
 | Библиотека · Тёмная тема | Достижения · Светлая тема |
@@ -170,7 +172,7 @@ SAM обрабатывает игры по одной, проверяет акк
 Файлы SAM не имеют цифровой подписи. Перед запуском сравните SHA-256 архива со значением в [описании релиза](https://github.com/Mil1n/Steam-Achievement-Manager/releases/tag/10.0.0). Откройте PowerShell в папке со скачанным ZIP и выполните команду ниже.
 
 ```powershell
-Get-FileHash .\SteamAchievementManager-10.0.0.zip -Algorithm SHA256
+Get-FileHash .\SteamAchievementManager-10.1.0.zip -Algorithm SHA256
 ```
 
 </details>

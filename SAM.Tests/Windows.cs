@@ -77,6 +77,7 @@ namespace SAM.Tests
             Application.SetCompatibleTextRenderingDefault(false);
             Application.SetUnhandledExceptionMode(UnhandledExceptionMode.ThrowException);
             Test("Library offline, favorites, themes and localization", LibraryWindow);
+            Test("Invisible checkbox visible, localized, persisted, and no shell dispatch", PresenceCheckbox);
             Test("Store tab, manual promotion, expiry and offline fallback", StoreWindow);
             Test("Steam Guard dialog rendering, cancellation, confirmation and failure", GuardWindow);
             Test("One-click grant, pending sync, library refresh and hide owned", FreeWindow);
@@ -141,6 +142,53 @@ namespace SAM.Tests
             form.ClientSize = new Size(800, 540);
             Capture(form, "installed");
             form.Close();
+        }
+
+        private static void PresenceGuard()
+        {
+            int requests = 0, confirmations = 0;
+            bool Send(string uri) { Check(uri == "steam://friends/status/invisible"); requests++; return true; }
+            bool Reject(bool sent) { Check(sent); confirmations++; return false; }
+            Check(SteamPresenceGuard.ConfirmBeforeLaunch(false, Send, Reject));
+            Check(requests == 0 && confirmations == 0);
+            Check(!SteamPresenceGuard.ConfirmBeforeLaunch(true, Send, Reject));
+            Check(requests == 1 && confirmations == 1);
+            Check(SteamPresenceGuard.ConfirmBeforeLaunch(true, Send, sent => sent));
+            Check(!SteamPresenceGuard.ConfirmBeforeLaunch(true, _ => false, sent => sent));
+            Check(!SteamPresenceGuard.ConfirmBeforeLaunch(true, _ => throw new System.ComponentModel.Win32Exception(),
+                sent => { Check(!sent); return false; }));
+            Check(SteamPresenceGuard.ConfirmBeforeLaunch(true, _ => false, sent => { Check(!sent); return true; }));
+            Throws<ArgumentException>(() => SteamPresenceGuard.RequestThroughSteam("steam://friends/status/online"));
+        }
+
+        private static void PresenceCheckbox()
+        {
+            Picker::SAM.Shared.Preferences.Russian = true;
+            Picker::SAM.Shared.Preferences.Write(SteamPresenceGuard.PreferenceName, "false");
+            using (var form = new GamePicker(new Library(), new StoreStub()))
+            {
+                form.Show();
+                PumpUntil(() => Button(form, "Обновить").Enabled);
+                var check = form.Controls.OfType<CheckBox>().Single(c => c.Name == "InvisibleSteamStatus");
+                Check(check.Visible && !check.Checked && check.Text == "Невидимка");
+                form.ClientSize = new Size(800, 540);
+                var search = form.Controls.OfType<Picker::SAM.Shared.SearchBox>().Single();
+                Check(!search.Bounds.IntersectsWith(check.Bounds), "Invisible checkbox overlaps search");
+                Check(!Button(form, "Достижения").Bounds.IntersectsWith(check.Bounds), "Invisible checkbox overlaps open");
+                check.Checked = true;
+                Check(Picker::SAM.Shared.Preferences.Read(SteamPresenceGuard.PreferenceName) == "true");
+                Button(form,"EN").PerformClick();
+                Check(check.Text == "Invisible" && check.Checked);
+                Button(form,"Free games").PerformClick();
+                Check(!check.Visible);
+                Button(form,"All games").PerformClick();
+                Check(check.Visible && check.Checked);
+                Capture(form,"invisible");
+                form.Close();
+            }
+            using (var form = new GamePicker(new Library()))
+                Check(form.Controls.OfType<CheckBox>().Single(c => c.Name == "InvisibleSteamStatus").Checked);
+            Picker::SAM.Shared.Preferences.Write(SteamPresenceGuard.PreferenceName, "false");
         }
 
         private static void AcceptReview(Manager form)

@@ -302,7 +302,7 @@ namespace SAM.Picker
                 return;
             }
             var games = BatchDialog.Candidates(_games.Values);
-            if (games.Length == 0) return;
+            if (games.Length == 0 || !ConfirmSteamPresence()) return;
             using var dialog = new BatchDialog(games, _owner, _offline, BatchWorker.Start);
             dialog.ShowDialog(this);
         }
@@ -312,6 +312,10 @@ namespace SAM.Picker
             try { Process.Start(new ProcessStartInfo(url) { UseShellExecute = true })?.Dispose(); }
             catch (Win32Exception ex) { MessageBox.Show(this, ex.Message, Text, MessageBoxButtons.OK, MessageBoxIcon.Warning); }
         }
+
+        private bool ConfirmSteamPresence() => SteamPresenceGuard.ConfirmBeforeLaunch(
+            _invisible.Checked, SteamPresenceGuard.RequestThroughSteam,
+            requested => SteamPresenceGuard.ConfirmWithUser(this, requested));
 
         private void OpenSelected()
         {
@@ -341,6 +345,8 @@ namespace SAM.Picker
                     "Игра недоступна на текущем аккаунте."), Text, MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
             }
+
+            if (!ConfirmSteamPresence()) return;
 
             if (InCards)
             {

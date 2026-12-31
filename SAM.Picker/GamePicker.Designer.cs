@@ -19,6 +19,8 @@ namespace SAM.Picker
         private ActionButton _badges, _inventory, _disconnect;
         private readonly Label _status = new() { TextAlign = ContentAlignment.MiddleLeft, AutoEllipsis = true };
         private readonly Label _count = new() { TextAlign = ContentAlignment.MiddleRight };
+        private readonly CheckBox _invisible = new() { Name = "InvisibleSteamStatus", AutoSize = false, FlatStyle = FlatStyle.Flat };
+        private readonly ToolTip _presenceTip = new();
 
         private void InitializeComponent()
         {
@@ -49,6 +51,8 @@ namespace SAM.Picker
                 else _types.Show(_typeMenu, 0, _typeMenu.Height);
             });
             _open = new ActionButton("", OpenSelected, ButtonKind.Primary);
+            _invisible.Checked = Read(SteamPresenceGuard.PreferenceName) == "true";
+            _invisible.CheckedChanged += (_, __) => Remember(SteamPresenceGuard.PreferenceName, _invisible.Checked ? "true" : "false");
             _language = new ActionButton("", ToggleLanguage);
             _theme = new ActionButton("", ToggleTheme);
             _refresh = new ActionButton("", Reload);
@@ -67,7 +71,7 @@ namespace SAM.Picker
                 if (e.Control && e.KeyCode == Keys.F) { _search.Input.Focus(); _search.Input.SelectAll(); e.SuppressKeyPress = true; }
                 if (e.KeyCode == Keys.F5 && _refresh.Enabled) Reload();
             };
-            Controls.AddRange(new Control[] { _search, _open, _all, _local, _favorites, _free, _cards, _batch, _badges, _inventory, _disconnect, _typeMenu,
+            Controls.AddRange(new Control[] { _search, _invisible, _open, _all, _local, _favorites, _free, _cards, _batch, _badges, _inventory, _disconnect, _typeMenu,
                 _grid, _refresh, _language, _theme, _status, _count });
             _count.Font = Strong;
             _status.Font = Body;
@@ -83,7 +87,9 @@ namespace SAM.Picker
             Place(_language, w - 372, 26, 54, 36);
             Place(_theme, w - 308, 26, 134, 36);
             Place(_refresh, w - 164, 26, 134, 36);
-            Place(_search, 30, 94, w - 260, 44);
+            _invisible.Visible = !InStore;
+            Place(_search, 30, 94, w - (InStore ? 260 : 405), 44);
+            Place(_invisible, w - 365, 94, 139, 44);
             Place(_open, w - 218, 94, 188, 44);
             int gap = Math.Min(18, Math.Max(2, (w - 774) / 5));
             int x = 30;
@@ -116,10 +122,17 @@ namespace SAM.Picker
             _search.ApplyTheme();
             _status.ForeColor = Muted;
             _count.ForeColor = Accent;
+            _invisible.Text = L("Invisible", "Невидимка");
+            _invisible.AccessibleName = L("Request Steam Invisible status before launch", "Запросить статус Невидимка в Steam перед запуском");
+            _invisible.AccessibleDescription = L("Steam will receive a status request. Confirm the result before opening anything.", "Steam получит запрос смены статуса. Перед открытием подтвердите результат.");
+            _invisible.ForeColor = Ink;
+            _invisible.BackColor = Page;
+            _invisible.FlatAppearance.CheckedBackColor = Tint;
+            _presenceTip.SetToolTip(_invisible, _invisible.AccessibleDescription);
             _types.BackColor = Card;
             _types.ForeColor = Ink;
             _types.RenderMode = ToolStripRenderMode.System;
-            Text = "Steam Achievement Manager 10.0";
+            Text = "Steam Achievement Manager 10.1";
             _language.Text = Russian ? "EN" : "RU";
             _theme.Text = Dark ? L("Light theme", "Светлая тема") : L("Dark theme", "Тёмная тема");
             _refresh.Text = L("Refresh", "Обновить");
@@ -162,7 +175,7 @@ namespace SAM.Picker
             Box(g, new Rectangle(Px(30), Px(22), Px(48), Px(48)), 12, Tint);
             Trophy(g, Px(33), Px(25));
             Label(g, L("Library", "Библиотека"), Title, Ink, new Rectangle(Px(94), Px(15), Px(290), Px(37)));
-            Label(g, "Steam Achievement Manager   /   10.0", Small, Muted,
+            Label(g, "Steam Achievement Manager   /   10.1", Small, Muted,
                 new Rectangle(Px(95), Px(50), Px(300), Px(23)));
             using var pen = new Pen(Line);
             g.DrawLine(pen, Px(30), ClientSize.Height - Px(52), ClientSize.Width - Px(30), ClientSize.Height - Px(52));
@@ -176,6 +189,7 @@ namespace SAM.Picker
                 _licenses.Disconnect();
                 _timer.Dispose();
                 _types.Dispose();
+                _presenceTip.Dispose();
                 _stop.Dispose();
             }
             base.Dispose(disposing);
