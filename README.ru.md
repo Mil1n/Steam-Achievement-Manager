@@ -7,9 +7,9 @@
 </p>
 
 <p align="center">
-  <a href="README.md"><strong>English</strong></a> &nbsp;·&nbsp;
-  <a href="https://github.com/Mil1n/Steam-Achievement-Manager/releases/download/10.1.0/SteamAchievementManager-10.1.0.zip"><strong>↓ Скачать 10.1.0 · Windows ZIP</strong></a> &nbsp;·&nbsp;
-  <a href="https://github.com/Mil1n/Steam-Achievement-Manager/releases/tag/10.1.0">Релиз и SHA-256</a>
+  <a href="README.md"><strong>Главная проекта</strong></a> &nbsp;·&nbsp;
+  <a href="https://github.com/Mil1n/Steam-Achievement-Manager/releases/latest"><strong>↓ Скачать SAM · Windows ZIP</strong></a> &nbsp;·&nbsp;
+  <a href="https://github.com/Mil1n/Steam-Achievement-Manager/releases/latest">Релиз и SHA-256</a>
 </p>
 
 <p align="center">
@@ -17,6 +17,7 @@
   <a href="#карточки-steam">Карточки</a> &nbsp;·&nbsp;
   <a href="#бесплатные-игры-и-раздачи">Раздачи</a> &nbsp;·&nbsp;
   <a href="#массовое-открытие">Все игры</a> &nbsp;·&nbsp;
+  <a href="#sam-gaming-studio--steam-live">Gaming Studio</a> &nbsp;·&nbsp;
   <a href="#сборка">Сборка</a> &nbsp;·&nbsp;
   <a href="#помощь">Помощь</a>
 </p>
@@ -44,18 +45,6 @@
 | Открыть достижения в игре | **Достижения → Открыть все** | Кнопка покажет число доступных правок. При поиске изменятся только видимые строки. |
 | Получить бесплатную игру | **Бесплатно → + В библиотеку** | Нажмите «Скрыть свои», выберите игру или вставьте ссылку Steam. |
 | Обработать библиотеку | **Открыть всё во всех играх (Риск)** | Сначала появится список игр. После подтверждения SAM начнёт отправлять изменения в Steam. |
-
-## SAM Gaming Studio · Steam Live
-
-Отдельная **автоматическая аналитика Steam**. Без ручного ввода часов: чтение собственного локального кэша, общее и недавнее время, последний запуск, установленность, рейтинг, фильтры, CSV. Автообновление раз в минуту при открытой вкладке. Неизвестные показатели не подменяются нулями.
-
-[Скачать ZIP отдельной студии](https://github.com/Mil1n/Steam-Achievement-Manager/releases/tag/gaming-studio-v2.0.0) · [Инструкция](tools/gaming-studio/README.md)
-
-Распакуйте архив, запустите `SAM.GamingStudio.exe` или `start_studio.bat`, выберите свой локальный аккаунт Steam и нажмите «Синхронизировать локально». Windows x64, отдельная установка Python не нужна. Локальный кэш может быть неполным. Дополнительный официальный Web API позволяет получить доступные игры и достижения по собственному ключу; ключ хранится только в памяти вкладки, Steam не изменяется.
-
-![Steam Live — настоящий интерфейс на вымышленных тестовых данных](https://github.com/Mil1n/Steam-Achievement-Manager/releases/download/gaming-studio-v2.0.0/sam-steam-live.png)
-
-Прежний ручной дневник с целями, календарём и PNG-карточками доступен через `index.html` или `start_manual_diary.bat`; его файлы и формат не изменены.
 
 ## Первый запуск
 
@@ -170,7 +159,7 @@ SAM обрабатывает игры по одной, проверяет акк
 <details>
 <summary><strong>Как проверить скачанный архив?</strong></summary>
 
-Файлы SAM не имеют цифровой подписи. Перед запуском сравните SHA-256 архива со значением в [описании релиза](https://github.com/Mil1n/Steam-Achievement-Manager/releases/tag/10.0.0). Откройте PowerShell в папке со скачанным ZIP и выполните команду ниже.
+Файлы SAM не имеют цифровой подписи. Перед запуском сравните SHA-256 архива со значением в [описании актуального релиза](https://github.com/Mil1n/Steam-Achievement-Manager/releases/latest). Откройте PowerShell в папке со скачанным ZIP и выполните команду ниже.
 
 ```powershell
 Get-FileHash .\SteamAchievementManager-10.1.0.zip -Algorithm SHA256
@@ -217,10 +206,10 @@ msbuild SAM.sln /m /p:Configuration=Release /p:Platform=x86
 <summary><strong>Как запустить тесты без Steam</strong></summary>
 
 ```powershell
-# 23 проверки без Steam
+# Проверки без Steam
 .\SAM.Tests\bin\x86\Release\net48\SAM.Tests.exe
 
-# Те же проверки и одиннадцать тестов окон в графическом сеансе
+# Проверки и тесты окон в графическом сеансе
 .\SAM.Tests\bin\x86\Release\net48\SAM.Tests.exe --ui
 ```
 
@@ -240,6 +229,18 @@ msbuild SAM.sln /m /p:Configuration=Release /p:Platform=x86
 | [SAM.Tests](SAM.Tests/) | Тесты логики и окон на вымышленных данных |
 
 </details>
+
+## SAM Gaming Studio · Steam Live
+
+Отдельная **автоматическая аналитика Steam**. Без ручного ввода часов: чтение собственного локального кэша, общее и недавнее время, последний запуск, установленность, рейтинг, фильтры, CSV. Автообновление раз в минуту при открытой вкладке. Неизвестные показатели не подменяются нулями.
+
+[Скачать ZIP отдельной студии](https://github.com/Mil1n/Steam-Achievement-Manager/releases/tag/gaming-studio-v2.0.0) · [Инструкция](tools/gaming-studio/README.md)
+
+Распакуйте архив, запустите `SAM.GamingStudio.exe` или `start_studio.bat`, выберите свой локальный аккаунт Steam и нажмите «Синхронизировать локально». Windows x64, отдельная установка Python не нужна. Локальный кэш может быть неполным. Дополнительный официальный Web API позволяет получить доступные игры и достижения по собственному ключу; ключ хранится только в памяти вкладки, Steam не изменяется.
+
+![Steam Live — настоящий интерфейс на вымышленных тестовых данных](https://github.com/Mil1n/Steam-Achievement-Manager/releases/download/gaming-studio-v2.0.0/sam-steam-live.png)
+
+Прежний ручной дневник с целями, календарём и PNG-карточками доступен через `index.html` или `start_manual_diary.bat`; его файлы и формат не изменены.
 
 ## Участие в разработке
 
