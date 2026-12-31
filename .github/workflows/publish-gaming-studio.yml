@@ -4,75 +4,89 @@ on:
     branches: [master]
     paths:
       - '.github/workflows/publish-gaming-studio.yml'
+      - 'tools/gaming-studio/**'
   workflow_dispatch:
 permissions:
   contents: read
 concurrency:
-  group: gaming-studio-v1
+  group: gaming-studio-v2
   cancel-in-progress: false
 jobs:
   publish:
     if: github.repository == 'Mil1n/Steam-Achievement-Manager' && github.ref == 'refs/heads/master'
-    runs-on: ubuntu-24.04
-    timeout-minutes: 12
+    runs-on: windows-latest
+    timeout-minutes: 18
     permissions:
       contents: write
     steps:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
       - uses: actions/setup-node@v6
         with:
           node-version: 22
-      - name: Test local journal
+      - name: Test offline legacy journal
         working-directory: tools/gaming-studio
+        shell: pwsh
         run: |
           node --test studio.test.js
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           npm install --no-save --package-lock=false playwright@1.62.1
-          npx playwright install --with-deps chromium
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          npx playwright install chromium
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           node studio.browser.test.cjs
-      - name: Package independent browser companion
+      - name: Test read-only Steam sync and capture authentic fixture screenshots
+        working-directory: tools/gaming-studio
+        shell: pwsh
         run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          from zipfile import ZipFile, ZIP_DEFLATED
-          app = Path('tools/gaming-studio')
-          names = ['index.html','icon.svg','studio.css','studio-core.js','studio.js',
-                   'start_studio.bat','README.md','studio.test.js','studio.browser.test.cjs']
-          with ZipFile('SAM_Gaming_Studio.zip','w',compression=ZIP_DEFLATED) as z:
-              for n in names:
-                  z.write(app/n,'SAM-Gaming-Studio/'+n)
-              for n in ['LICENSE.txt','LICENSE-MIL1N.md']:
-                  z.write(n,'SAM-Gaming-Studio/'+n)
-          with ZipFile('SAM_Gaming_Studio.zip') as z:
-              assert z.testzip() is None
-              z.extractall('package-check')
-          PY
-          (cd package-check/SAM-Gaming-Studio && node --test studio.test.js)
-          sha256sum SAM_Gaming_Studio.zip > SAM_Gaming_Studio.zip.sha256
+          python -m unittest -v steam_sync_test
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip install playwright==1.56.0 pyinstaller==6.15.0
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m playwright install chromium
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $env:STUDIO_TEST_IMAGES = "$env:GITHUB_WORKSPACE\studio-images"
+          python steam_browser_test.py
+      - name: Build Windows portable executable
+        shell: pwsh
+        run: |
+          python -m PyInstaller --clean --noconfirm --onefile --console --name SAM.GamingStudio --icon SAM.Picker/SAM.ico tools/gaming-studio/steam_studio.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $package = New-Item -ItemType Directory -Force package/SAM-Gaming-Studio
+          $files = @('index.html','icon.svg','studio.css','studio-core.js','studio.js','start_studio.bat','start_manual_diary.bat','README.md','steam.html','steam.css','steam.js','steam_sync.py','steam_studio.py','steam_sync_test.py','steam_browser_test.py','studio.test.js','studio.browser.test.cjs')
+          foreach ($file in $files) { Copy-Item "tools/gaming-studio/$file" $package }
+          Copy-Item dist/SAM.GamingStudio.exe,LICENSE.txt,LICENSE-MIL1N.md $package
+          python tools/gaming-studio/portable_smoke_test.py (Join-Path $package.FullName 'SAM.GamingStudio.exe')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Compress-Archive -Path package/SAM-Gaming-Studio -DestinationPath SAM_Gaming_Studio.zip
+          $hash = (Get-FileHash SAM_Gaming_Studio.zip -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  SAM_Gaming_Studio.zip" | Set-Content -Encoding ascii SAM_Gaming_Studio.zip.sha256
       - name: Publish separate companion (keep current SAM release latest)
+        shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          set -euo pipefail
-          tag=gaming-studio-v1.0.0
-          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json url,assets
-            exit 0
-          fi
-          cat > studio-notes.md <<'NOTES'
-          ## SAM Gaming Studio v1.0.0
-          Самостоятельный локальный журнал MIL1N:
-          - Аналитика, бэклог, личные цели и чек-листы полученных достижений.
-          - Дневник, календарь, графики по дням/неделям/месяцам.
-          - Снимки прогресса, сравнение, резервные копии JSON и импорт CSV.
-          - Карточка игрока PNG.
+          $tag = 'gaming-studio-v2.0.0'
+          gh release view $tag --repo $env:GITHUB_REPOSITORY 2>$null
+          if ($LASTEXITCODE -eq 0) {
+            gh release view $tag --repo $env:GITHUB_REPOSITORY --json url,assets
+            exit $LASTEXITCODE
+          }
+          @'
+          ## SAM Gaming Studio 2.0 — Steam Live
 
-          Скачайте ZIP, распакуйте полностью и откройте `index.html` либо `start_studio.bat` в Windows.
-          Интернет, Steam, .NET и установка не нужны. Студия не обращается к Steam и не изменяет аккаунт.
-          Основной релиз SAM 10.0.0 остаётся отдельным и не заменяется этим выпуском.
-          NOTES
-          gh release create "$tag" SAM_Gaming_Studio.zip SAM_Gaming_Studio.zip.sha256 \
-            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest=false \
-            --title "SAM Gaming Studio v1.0.0" --notes-file studio-notes.md
-          gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json url,assets
+          - Локальный импорт известных часов, последнего запуска и библиотечных записей Steam, без ручного ввода, необязательный автоопрос раз в минуту.
+          - Обзор, поиск, сортировка, CSV и отдельно подключаемый официальный Web API для доступной полной библиотеки, названий и достижений.
+          - Без Steam API key в локальном режиме. Ключ онлайн-режима хранится только в памяти вкладки; никаких изменений Steam.
+          - Прежний локальный дневник сохранён в index.html.
+
+          Распакуйте ZIP полностью и запустите SAM.GamingStudio.exe или start_studio.bat (Windows x64, отдельная установка Python не нужна). Выберите свой локальный аккаунт и нажмите «Синхронизировать локально». Локальный кэш может быть неполным. Онлайн-режим требует своего ключа Steam Web API и доступных данных.
+          Скриншоты демонстрируют настоящий интерфейс на вымышленных тестовых данных. Реальный аккаунт не использовался.
+          '@ | Set-Content -Encoding utf8 studio-notes.md
+          gh release create $tag SAM_Gaming_Studio.zip SAM_Gaming_Studio.zip.sha256 studio-images/sam-steam-live.png studio-images/sam-steam-live-mobile.png --repo $env:GITHUB_REPOSITORY --target $env:GITHUB_SHA --latest=false --title 'SAM Gaming Studio 2.0 — Steam Live' --notes-file studio-notes.md
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          gh release view $tag --repo $env:GITHUB_REPOSITORY --json url,assets
